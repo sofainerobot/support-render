@@ -223,17 +223,16 @@ STRINGS = {
                            "اكتب رسالتك هنا وسيرد عليك فريق الدعم "
                            "في أقرب وقت ممكن.\n\n"
                            "🕐 نستقبل رسائلك على مدار الساعة."),
-        "escalated": ("📨 وصلت رسالتك إلى فريق الدعم، وسيصلك الرد "
-                      "هنا قريبًا إن شاء الله."),
-        "holding": "⏳ لحظة واحدة، جارٍ تجهيز الرد...",
+        "escalated": "📨 وصل طلبك إلى فريق الدعم، وسيصلك الرد هنا قريبًا إن شاء الله.",
+        "holding": "⏳ جارٍ تجهيز الرد...",
         "press_contact": "اضغط 💬 التواصل مع خدمة العملاء لبدء المحادثة.",
         "describe": "وضّح المشكلة بالتفصيل.",
         "cancel_request": "❌ إلغاء الطلب",
-        "registered": ("انضم فريق الدعم إلى المحادثة\n\n"
-                       "🏷️ رقم الحالة: {case}"),
-        "joined": "انضم فريق الدعم إلى المحادثة",
-        "open_case": "لديك حالة مفتوحة رقم {case} — سنتابعها معك",
-        "followup": "متابعة الحالة رقم {case}",
+        "registered": ("👋 {joined}\n\n"
+                       "🏷️ رقم الطلب: {case}"),
+        "joined": "{joined}",
+        "open_case": "لديك طلب مفتوح رقم {case} — سنتابعه معك",
+        "followup": "متابعة الطلب رقم {case}",
         "problem_desc": "وصف المشكلة:",
         "unknown": "غير معروف",
         "ask": "ما هو استفسارك؟",
@@ -271,12 +270,12 @@ STRINGS = {
         "press_contact": "Press 💬 Contact customer service to start the chat.",
         "describe": "Describe the problem in detail.",
         "cancel_request": "❌ Cancel request",
-        "registered": ("The support team has joined the conversation\n\n"
-                       "🏷️ Case number: {case}"),
-        "joined": "The support team has joined the conversation",
-        "open_case": ("You have an open case number {case} — "
+        "registered": ("👋 {joined}\n\n"
+                       "🏷️ Request number: {case}"),
+        "joined": "{joined}",
+        "open_case": ("You have an open request number {case} — "
                       "we will follow it up with you"),
-        "followup": "Following up case number {case}",
+        "followup": "Following up request number {case}",
         "problem_desc": "Problem description:",
         "unknown": "Unknown",
         "ask": "What is your inquiry?",
@@ -316,12 +315,12 @@ STRINGS = {
         "press_contact": "Appuyez sur 💬 Contacter le service client pour démarrer la conversation.",
         "describe": "Décrivez le problème en détail.",
         "cancel_request": "❌ Annuler la demande",
-        "registered": ("L'équipe d'assistance a rejoint la conversation\n\n"
-                       "🏷️ Numéro de cas : {case}"),
-        "joined": "L'équipe d'assistance a rejoint la conversation",
-        "open_case": ("Vous avez un cas ouvert numéro {case} — "
-                      "nous le suivrons avec vous"),
-        "followup": "Suivi du cas numéro {case}",
+        "registered": ("👋 {joined}\n\n"
+                       "🏷️ Numéro de demande : {case}"),
+        "joined": "{joined}",
+        "open_case": ("Vous avez une demande ouverte numéro {case} — "
+                      "nous la suivrons avec vous"),
+        "followup": "Suivi de la demande numéro {case}",
         "problem_desc": "Description du problème :",
         "unknown": "Inconnu",
         "ask": "Quelle est votre demande ?",
@@ -346,6 +345,54 @@ STRINGS = {
 
 def S(lang, key):
     return STRINGS.get(lang, STRINGS["ar"])[key]
+
+
+# OUSIM-style rotating support agents (name, gender) — a different
+# agent joins each new request, with the correct Arabic verb.
+AGENTS = [("أحمد", "m"), ("مريم", "f"), ("خالد", "m"), ("سارة", "f"),
+          ("يوسف", "m"), ("نور", "f"), ("عمر", "m"), ("ليلى", "f"),
+          ("كريم", "m"), ("هبة", "f")]
+
+
+def agent_for_case(case):
+    try:
+        return AGENTS[(int(case) - 1) % len(AGENTS)]
+    except (TypeError, ValueError):
+        return AGENTS[0]
+
+
+def fmt_case(case):
+    try:
+        return "#%04d" % int(case)
+    except (TypeError, ValueError):
+        return "#%s" % case
+
+
+def joined_text(lang, case, ticket=None):
+    name, gender = ((ticket or {}).get("agent_name"),
+                    (ticket or {}).get("agent_gender"))
+    if not name:
+        name, gender = agent_for_case(case)
+    if lang == "en":
+        return "%s from support has joined the conversation" % name
+    if lang == "fr":
+        return "%s de l'assistance a rejoint la conversation" % name
+    verb = "انضمت" if gender == "f" else "انضم"
+    return "%s %s إلى المحادثة" % (verb, name)
+
+
+def registered_text(lang, case, ticket=None):
+    return S(lang, "registered").format(
+        joined=joined_text(lang, case, ticket), case=fmt_case(case))
+
+
+def reply_text(lang, case, reply, ticket=None):
+    name = (ticket or {}).get("agent_name") or agent_for_case(case)[0]
+    return "💬 %s:\n\n%s\n\n🏷️ %s %s" % (
+        name, reply,
+        {"ar": "رقم الطلب:", "en": "Request number:",
+         "fr": "Numéro de demande :"}.get(lang, "رقم الطلب:"),
+        fmt_case(case))
 
 
 def user_lang(uid):
@@ -426,8 +473,8 @@ def first_problem(ticket, lang):
 def resume_text(lang, ticket):
     """OUSIM organized follow-up message (HTML, quoted problem)."""
     case = (ticket or {}).get("case")
-    return (f"{S(lang, 'joined')}\n\n"
-            f"🏷️ {S(lang, 'followup').format(case=case)}\n\n"
+    return (f"👋 {joined_text(lang, case, ticket)}\n\n"
+            f"🏷️ {S(lang, 'followup').format(case=fmt_case(case))}\n\n"
             f"📝 {S(lang, 'problem_desc')}\n"
             f"<blockquote>{html.escape(first_problem(ticket, lang))}"
             f"</blockquote>")
@@ -463,8 +510,11 @@ def open_or_create_ticket(user, text, lang):
             case = max(int(_state.get("case_counter") or 0),
                        max(existing, default=0)) + 1
             _state["case_counter"] = case
+            _agent = agent_for_case(case)
             _state["tickets"][ref] = {
                 "case": case,
+                "agent_name": _agent[0],
+                "agent_gender": _agent[1],
                 "uid": uid,
                 "username": user.get("username") or "",
                 "name": " ".join(x for x in (user.get("first_name"),
@@ -1067,7 +1117,7 @@ def user_info_text(uid):
     ref = current_ticket_ref(uid)
     if ref:
         case = ((_state.get("tickets") or {}).get(ref) or {}).get("case")
-        lines.append(f"• الطلب الحالي: 🏷️ رقم الحالة: {case} (مفتوح)")
+        lines.append(f"• الطلب الحالي: 🏷️ رقم الطلب: {fmt_case(case)} (مفتوح)")
     if uid in _state["banned"]:
         lines.append("• الحالة: 🚫 محظور")
     return "\n".join(lines)
@@ -1084,7 +1134,7 @@ def forward_to_owner(user, text, ai_reply, stopped=None, ref=None,
         who = "مستخدم"
     head = f"🔔 رسالة دعم جديدة\n👤 {who} — {user['id']}"
     if case:
-        head += f"\n🏷️ رقم الحالة: {case}"
+        head += f"\n🏷️ رقم الطلب: {fmt_case(case)}"
     elif ref:
         head += f"\n🎫 رقم المرجع: {ref}"
     if stopped:
@@ -1131,7 +1181,7 @@ def handle_owner_message(msg):
         return
     # route owner's reply to the user, from the bot
     if text:
-        res = send(target, f"🛎️ رد فريق الدعم:\n\n{text}")
+        res = send(target, f"💬 فريق الدعم:\n\n{text}")
     else:
         res = tg("copyMessage", {"chat_id": target,
                                  "from_chat_id": chat_id,
@@ -1182,15 +1232,20 @@ def handle_message(msg):
         text = "[أرسل المستخدم وسائط دون نص]"
         ref, created, case = open_or_create_ticket(user, text, lang)
         record_ticket_reply(ref, "")
-        if created:
-            send(chat_id, S(lang, "registered").format(case=case))
+        _t = (_state.get("tickets") or {}).get(ref)
+        send(chat_id, registered_text(lang, case, _t)
+             + "\n\n" + S(lang, "escalated"), cancel_kb(lang))
         forward_to_owner(user, text, "", ref=ref, case=case)
-        send(chat_id, S(lang, "escalated"))
         return
     ref, created, case = open_or_create_ticket(user, text, lang)
+    ticket = (_state.get("tickets") or {}).get(ref)
+    reg_id = None
     if created:
-        # OUSIM: support team joins, case number, then conversation
-        send(chat_id, S(lang, "registered").format(case=case))
+        # OUSIM: ONE clean registered message (agent joined + number)
+        res = send(chat_id, registered_text(lang, case, ticket),
+                   cancel_kb(lang))
+        if res and res.get("ok"):
+            reg_id = res["result"]["message_id"]
     tg("sendChatAction", {"chat_id": chat_id, "action": "typing"})
     result = {}
     def _work():
@@ -1201,14 +1256,26 @@ def handle_message(msg):
     th.start()
     th.join(4.5)
     if th.is_alive():
-        # hard rule: user gets a reply within 5 seconds
-        send(chat_id, S(lang, "holding"))
+        # processing shown by editing the registered message in
+        # place — never an extra bubble
+        if reg_id:
+            edit(chat_id, reg_id,
+                 registered_text(lang, case, ticket)
+                 + "\n\n" + S(lang, "holding"), cancel_kb(lang))
         th.join(30)
     reply = result.get("reply", "")
     stopped = result.get("stopped", [])
     record_ticket_reply(ref, reply)
+    if reg_id:
+        # restore the clean registered message (drop processing line)
+        edit(chat_id, reg_id, registered_text(lang, case, ticket),
+             cancel_kb(lang))
     if reply:
-        send_html(chat_id, reply)
+        send_html(chat_id, reply_text(lang, case, reply, ticket))
+    elif reg_id:
+        edit(chat_id, reg_id,
+             registered_text(lang, case, ticket)
+             + "\n\n" + S(lang, "escalated"), cancel_kb(lang))
     else:
         send(chat_id, S(lang, "escalated"))
     forward_to_owner(user, text, reply, stopped, ref=ref, case=case)
@@ -1236,7 +1303,7 @@ def handle_user_callback(cq):
             tg("answerCallbackQuery", {
                 "callback_query_id": cq["id"],
                 "text": S(lang, "open_case").format(
-                    case=ticket.get("case")),
+                    case=fmt_case(ticket.get("case"))),
                 "show_alert": True})
             set_contact(uid, True)
             send_resume(chat_id, lang, ticket)
