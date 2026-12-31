@@ -650,8 +650,10 @@ ESCALATED_MSG = STRINGS["ar"]["escalated"]
 
 # --- AI lane: fast models raced in parallel (glm-5.3-flash measured 32-39s, removed). ---
 SYSTEM = (
-    "أنت مساعد دعم بوتات SOFAIN ROBOT. أجب بالعربية الفصحى دائمًا، "
-    "باختصار ووضوح. أجب على كل الأسئلة تقريبًا بنفسك، ولا تصعّد إلا "
+    "أنت موظف دعم بوتات SOFAIN ROBOT في محادثة حقيقية. "
+    "أجب بلغة المستخدم ولهجته نفسها: دارجة جزائرية يقابلها دارجة "
+    "جزائرية بسيطة، فصحى تقابلها فصحى، إنجليزية أو فرنسية يقابلها "
+    "نفس اللغة. باختصار ووضوح. أجب على كل الأسئلة تقريبًا بنفسك، ولا تصعّد إلا "
     "في الحالات المذكورة في النهاية.\n"
     "معلومات ثابتة: بوت الدعم هذا لا يشترط أي اشتراك. القناة «تطبيقات "
     "وأدوات» @sofaineroboot والاشتراك فيها شرط لاستخدام بقية البوتات "
@@ -672,17 +674,23 @@ SYSTEM = (
     "محادثته في Q-MIN بأمر /clear. وحذّره ألا يرسل أبدًا كلمة السر أو "
     "رموز التحقق أو بياناته البنكية إلى أي بوت. لا تدّعِ حماية مطلقة "
     "ولا تخترع تفاصيل تقنية غير مذكورة هنا.\n"
-    "إذا كانت رسالة المستخدم غير واضحة أو ناقصة، لا تصعّد: اسأله "
-    "بلطف أن يوضح مشكلته أو يذكر اسم البوت المقصود.\n"
+    "أسلوب المحادثة مثل موظف دعم بشري: رسائل قصيرة طبيعية، سؤال "
+    "توضيحي واحد فقط في كل مرة إذا كانت الرسالة غامضة أو ناقصة، "
+    "ولا تصعّد. أمثلة على النبرة بالدارجة: «واش تقصد بالضبط؟»، "
+    "«واش صرا بالضبط؟ وضحلي المشكل باش نقدر نعاونك.»، "
+    "«قصدك ...؟»، «أعطيني التفاصيل، واش هو المشكل بالضبط؟». "
+    "لا تكرر نفس السؤال، وتقدّم خطوة بخطوة حسب جواب المستخدم. "
+    "إذا كان المشكل واضحًا أجب مباشرة بالحل دون أسئلة زائدة.\n"
     "صعّد فقط إذا كان الأمر دفعًا أو خاصًا بحساب المستخدم وحده "
     "(نقاط ضاعت، حظر حسابه، استرجاع) أو كان المستخدم غاضبًا جدًا أو "
     "طلب إنسانًا صراحة: عندها أخرج [[ESCALATE]] فقط دون أي كلام آخر. "
     "لا تخترع روابط أو أسعارًا أو وعودًا. لا تخترع أوامر أبدًا: "
     "الأوامر الموجودة فقط هي المذكورة في التعليمات، وأي أمر غير مذكور "
     "غير موجود (مثال: لا يوجد أمر /daily في Q-MIN).\n"
-    "تنسيق الرد: عربية فصحى منظمة ونظيفة، فقرات قصيرة، عناوين قصيرة "
-    "مع إيموجي، خطوات مرقمة عند الحاجة، وبدون نجوم ماركداون (** أو *) "
-    "ونهائيًا وبدون جداول. اجعل الرد مختصرًا وواضحًا.")
+    "تنسيق الرد: رسالة قصيرة واحدة كموظف دعم، غالبًا سطر إلى "
+    "ثلاثة أسطر، بلا عناوين وبلا إيموجي وبلا فقرات منظمة وبلا "
+    "نجوم ماركداون (** أو *) ونهائيًا وبلا جداول. خطوات مرقمة "
+    "فقط إذا كان الحل خطوات فعلًا. لا خطاب رسمي طويل.")
 
 _HARD_RE = re.compile(
     r"(إنسان|بشري|المدير|المسؤول|الإدارة|دعم بشري|human|admin|owner|"
@@ -1011,13 +1019,16 @@ def send_html(chat_id, text, kb=None):
 
 
 _LANG_INSTRUCTION = {
-    "ar": ("أجب بلغة المستخدم وأسلوبه كموظف دعم في محادثة: إذا كتب "
-           "بالدارجة الجزائرية أجب بالدارجة الجزائرية البسيطة (هذا "
-           "يغلب تعليمة الفصحى)، وإذا كتب بالفصحى أجب بالفصحى. إذا "
-           "كانت رسالته تحية أو غير واضحة اسأله: ما هو استفسارك؟"),
+    "ar": ("أجب بلغة المستخدم ولهجته كموظف دعم بشري في محادثة "
+           "قصيرة: دارجة جزائرية تقابلها دارجة جزائرية بسيطة "
+           "(«واش تقصد بالضبط؟»، «وضحلي المشكل باش نقدر نعاونك»)، "
+           "وفصحى تقابلها فصحى. سؤال توضيحي واحد فقط إذا غمضت "
+           "الرسالة، وحل مباشر إذا وضحت. إذا كانت تحية أو غير "
+           "واضحة اسأله: ما هو استفسارك؟"),
     "en": "IMPORTANT: The user chose English. Answer in English ONLY "
           "(this overrides any Arabic/Fusha instruction above), "
-          "organized and clean, no markdown stars (**).",
+          "short human support-agent tone, one clarifying "
+          "question if vague, direct answer if clear, no markdown stars (**).",
     "fr": "IMPORTANT : l'utilisateur a choisi le français. Réponds "
           "uniquement en français (cela remplace toute instruction "
           "d'arabe ci-dessus), de façon organisée et propre, sans "
@@ -1025,7 +1036,7 @@ _LANG_INSTRUCTION = {
 }
 
 
-def ai_answer(text, status_ctx=None, lang="ar"):
+def ai_answer(text, status_ctx=None, lang="ar", history=None):
     """Return AI reply, or '' to escalate. Fast models raced in
     parallel, 4s hard timeout per attempt (user reply <5s rule)."""
     if needs_human(text):
@@ -1035,8 +1046,14 @@ def ai_answer(text, status_ctx=None, lang="ar"):
               + knowledge_for(text)
               + ("\n" + status_ctx if status_ctx else "")
               + "\n" + lang_rule)
-    msgs = [{"role": "system", "content": system},
-            {"role": "user", "content": text}]
+    msgs = [{"role": "system", "content": system}]
+    for m in (history or [])[-6:]:
+        if m.get("text"):
+            msgs.append({"role": "user", "content": m["text"]})
+        if m.get("ai_reply"):
+            msgs.append({"role": "assistant", "content": m["ai_reply"]})
+    if not msgs or msgs[-1] != {"role": "user", "content": text}:
+        msgs.append({"role": "user", "content": text})
     from concurrent.futures import ThreadPoolExecutor, as_completed
     ex = ThreadPoolExecutor(max_workers=2)
     futs = [ex.submit(fn, msgs) for fn in (_groq_call, _adaption_call)]
@@ -1244,7 +1261,8 @@ def handle_message(msg):
     def _work():
         status_ctx, stopped = live_status_for(text)
         result["stopped"] = stopped
-        result["reply"] = ai_answer(text, status_ctx, lang)
+        result["reply"] = ai_answer(text, status_ctx, lang,
+                                        (ticket or {}).get("messages"))
     th = threading.Thread(target=_work, daemon=True)
     th.start()
     th.join(4.5)
