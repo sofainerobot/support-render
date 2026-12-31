@@ -1209,7 +1209,7 @@ def handle_message(msg):
     text = (msg.get("text") or msg.get("caption") or "").strip()
     if text.startswith("/start"):
         set_contact(uid, False)
-        send(chat_id, S(lang, "choose_lang"), lang_kb())
+        send(chat_id, S(lang, "center"), menu_kb(lang))
         return
     if text.startswith("/privacy"):
         send(chat_id, S(lang, "privacy"))
@@ -1227,10 +1227,8 @@ def handle_message(msg):
         _t = (_state.get("tickets") or {}).get(ref)
         if created:
             send(chat_id, registered_text(lang, ref))
-            send(chat_id, joined_case_text(lang, case, _t),
-                 cancel_kb(lang))
+            send(chat_id, joined_case_text(lang, case, _t))
             send(chat_id, S(lang, "ask"))
-        send(chat_id, S(lang, "escalated"))
         forward_to_owner(user, text, "", ref=ref, case=case)
         return
     ref, created, case = open_or_create_ticket(user, text, lang)
@@ -1239,8 +1237,7 @@ def handle_message(msg):
         # OUSIM exact sequence: registered+reference, agent joined
         # + case number, then «ما هو استفسارك؟»
         send(chat_id, registered_text(lang, ref))
-        send(chat_id, joined_case_text(lang, case, ticket),
-             cancel_kb(lang))
+        send(chat_id, joined_case_text(lang, case, ticket))
         send(chat_id, S(lang, "ask"))
     tg("sendChatAction", {"chat_id": chat_id, "action": "typing"})
     result = {}
@@ -1259,8 +1256,6 @@ def handle_message(msg):
     if reply:
         # OUSIM: plain reply message, no header, no case footer
         send_html(chat_id, reply)
-    else:
-        send(chat_id, S(lang, "escalated"))
     forward_to_owner(user, text, reply, stopped, ref=ref, case=case)
 
 
