@@ -218,12 +218,19 @@ STRINGS = {
         "settings": "الإعدادات ⚙️",
         "settings_text": "الإعدادات ⚙️\n\nاختر ما تريد تعديله.",
         "change_lang": "🌐 تغيير اللغة",
-        "back": "⬅️ رجوع",
+        "back": "رجوع ⬅️",
+        "greet": "أهلا بك. واش راك حاب تدير اليوم؟",
+        "greet_again": "أهلاً بك مرة أخرى. واش راك حاب تدير اليوم؟",
+        "bye": "باي، تهلا في روحك.",
+        "cooldown_wait": "⏳ يمكنك بدء محادثة جديدة بعد {minutes} دقيقة.",
         "contact_prompt": ("💬 التواصل مع خدمة العملاء\n\n"
                            "اكتب رسالتك هنا وسيرد عليك فريق الدعم "
                            "في أقرب وقت ممكن.\n\n"
                            "🕐 نستقبل رسائلك على مدار الساعة."),
-        "escalated": "📨 وصل طلبك إلى فريق الدعم، وسيصلك الرد هنا قريبًا إن شاء الله.",
+        "escalated": ("📩 أُحيل طلبك إلى المشرف المسؤول مع كامل بياناته\n"
+                      "ستصلك المتابعة على هذه المحادثة.\n\n"
+                      "💬 تم إنهاء الدردشة.\n\n"
+                      "⏳ يمكنك بدء محادثة جديدة بعد 30 دقيقة."),
         "holding": "⏳ جارٍ تجهيز الرد...",
         "press_contact": "اضغط 💬 التواصل مع خدمة العملاء لبدء المحادثة.",
         "describe": "وضّح المشكلة بالتفصيل.",
@@ -237,7 +244,7 @@ STRINGS = {
         "ask": "ما هو استفسارك؟",
         "cancelled": "أُلغي الطلب.",
         "timeout": ("💬 تم إنهاء الدردشة لعدم وجود رد\n\n"
-                    "يمكنك بدء محادثة جديدة في أي وقت."),
+                    "⏳ يمكنك بدء محادثة جديدة بعد 30 دقيقة."),
         "new_chat": "💬 محادثة جديدة",
         "wait": ANTISPAM_WAIT,
         "privacy": ("🔒 الخصوصية\n\n"
@@ -258,13 +265,20 @@ STRINGS = {
         "settings": "Settings ⚙️",
         "settings_text": "Settings ⚙️\n\nChoose what you want to edit.",
         "change_lang": "🌐 Change language",
-        "back": "⬅️ Back",
+        "back": "Back ⬅️",
+        "greet": "Hello. What would you like to do today?",
+        "greet_again": "Hello again. What would you like to do today?",
+        "bye": "Bye, take care.",
+        "cooldown_wait": "⏳ You can start a new conversation in {minutes} minutes.",
         "contact_prompt": ("💬 Contact customer service\n\n"
                            "Write your message here and the support "
                            "team will reply as soon as possible.\n\n"
                            "🕐 We receive your messages around the clock."),
-        "escalated": ("📨 Your message has reached the support team, "
-                      "and you will receive a reply here soon."),
+        "escalated": ("📩 Your request has been forwarded to the "
+                      "responsible supervisor with all its details\n"
+                      "You will receive the follow-up in this chat.\n\n"
+                      "💬 The chat has ended.\n\n"
+                      "⏳ You can start a new conversation in 30 minutes."),
         "holding": "⏳ One moment, preparing your reply...",
         "press_contact": "Press 💬 Contact customer service to start the chat.",
         "describe": "Describe the problem in detail.",
@@ -279,7 +293,7 @@ STRINGS = {
         "ask": "What is your inquiry?",
         "cancelled": "Request cancelled.",
         "timeout": ("💬 The chat has ended due to inactivity.\n\n"
-                    "You can start a new conversation at any time."),
+                    "⏳ You can start a new conversation in 30 minutes."),
         "new_chat": "💬 New conversation",
         "wait": "⏳ Please wait a little, then try again.",
         "privacy": ("🔒 Privacy\n\n"
@@ -301,14 +315,21 @@ STRINGS = {
         "settings_text": "Paramètres ⚙️\n\nChoisissez ce que vous "
                          "voulez modifier.",
         "change_lang": "🌐 Changer la langue",
-        "back": "⬅️ Retour",
+        "back": "Retour ⬅️",
+        "greet": "Bonjour. Que souhaitez-vous faire aujourd'hui ?",
+        "greet_again": "Bonjour à nouveau. Que souhaitez-vous faire aujourd'hui ?",
+        "bye": "Au revoir, prenez soin de vous.",
+        "cooldown_wait": "⏳ Vous pourrez démarrer une nouvelle conversation dans {minutes} minutes.",
         "contact_prompt": ("💬 Contacter le service client\n\n"
                            "Écrivez votre message ici et l'équipe "
                            "d'assistance vous répondra dès que possible.\n\n"
                            "🕐 Nous recevons vos messages 24h/24."),
-        "escalated": ("📨 Votre message est parvenu à l'équipe "
-                      "d'assistance, vous recevrez une réponse ici "
-                      "bientôt."),
+        "escalated": ("📩 Votre demande a été transmise au superviseur "
+                      "responsable avec toutes ses informations\n"
+                      "Vous recevrez le suivi dans cette conversation.\n\n"
+                      "💬 La conversation a pris fin.\n\n"
+                      "⏳ Vous pourrez démarrer une nouvelle conversation "
+                      "dans 30 minutes."),
         "holding": "⏳ Un instant, préparation de la réponse...",
         "press_contact": "Appuyez sur 💬 Contacter le service client pour démarrer la conversation.",
         "describe": "Décrivez le problème en détail.",
@@ -323,8 +344,8 @@ STRINGS = {
         "ask": "Quelle est votre demande ?",
         "cancelled": "Demande annulée.",
         "timeout": ("💬 La conversation a pris fin faute de réponse.\n\n"
-                    "Vous pouvez démarrer une nouvelle conversation "
-                    "à tout moment."),
+                    "⏳ Vous pourrez démarrer une nouvelle conversation "
+                    "dans 30 minutes."),
         "new_chat": "💬 Nouvelle conversation",
         "wait": "⏳ Veuillez patienter un peu, puis réessayez.",
         "privacy": ("🔒 Confidentialité\n\n"
@@ -417,6 +438,12 @@ def in_contact(uid):
 
 CONTACT_TIMEOUT = 300  # OUSIM: chat auto-ends after 5 min inactivity
 
+# OUSIM closing: user farewell -> «باي، تهلا في روحك.»
+import re as _re
+_FAREWELL_RE = _re.compile(
+    r"^(باي|bye|مع السلامة|إلى اللقاء|تهلا في روحك|صحيت|شكرا|شكراً|"
+    r"بارك الله فيك|merci|thank you|thanks)[.!؟? ]*$", _re.IGNORECASE)
+
 
 def set_contact(uid, on):
     with _lock:
@@ -435,6 +462,24 @@ def touch_contact(uid):
         rec = _state.setdefault("users", {}).setdefault(str(uid), {})
         rec["contact_ts"] = time.time()
         save_state()
+
+
+COOLDOWN_SECS = 30 * 60  # OUSIM: new conversation after 30 min
+
+
+def set_cooldown(uid, now=None):
+    """After escalation/end: no new conversation for 30 minutes."""
+    with _lock:
+        rec = _state.setdefault("users", {}).setdefault(str(uid), {})
+        rec["cooldown_until"] = (time.time() if now is None else now) \
+            + COOLDOWN_SECS
+        save_state()
+
+
+def cooldown_remaining(uid, now=None):
+    rec = (_state.get("users") or {}).get(str(uid)) or {}
+    until = rec.get("cooldown_until") or 0
+    return max(0, int(until - (time.time() if now is None else now)))
 
 
 def current_ticket_ref(uid):
@@ -590,9 +635,7 @@ def cancel_kb(lang):
 
 
 def timeout_kb(lang):
-    return {"inline_keyboard": [[
-        {"text": S(lang, "new_chat"), "callback_data": "new_chat"},
-        {"text": S(lang, "back"), "callback_data": "menu"}]]}
+    return back_kb(lang)
 
 
 def check_contact_timeouts(now=None):
@@ -617,6 +660,7 @@ def check_contact_timeouts(now=None):
             save_state()
     for uid in due:
         close_ticket(current_ticket_ref(uid), "timeout")
+        set_cooldown(uid, now=now)
         lang = user_lang(uid)
         send(uid, S(lang, "timeout"), timeout_kb(lang))
     return due
@@ -653,7 +697,9 @@ SYSTEM = (
     "أنت موظف دعم بوتات SOFAIN ROBOT في محادثة حقيقية. "
     "أجب بلغة المستخدم ولهجته نفسها: دارجة جزائرية يقابلها دارجة "
     "جزائرية بسيطة، فصحى تقابلها فصحى، إنجليزية أو فرنسية يقابلها "
-    "نفس اللغة. باختصار ووضوح. أجب على كل الأسئلة تقريبًا بنفسك، ولا تصعّد إلا "
+    "نفس اللغة. باختصار ووضوح. عند انتهاء المحادثة أو وداع "
+    "المستخدم اختم بالضبط: «باي، تهلا في روحك.» "
+    "أجب على كل الأسئلة تقريبًا بنفسك، ولا تصعّد إلا "
     "في الحالات المذكورة في النهاية.\n"
     "معلومات ثابتة: بوت الدعم هذا لا يشترط أي اشتراك. القناة «تطبيقات "
     "وأدوات» @sofaineroboot والاشتراك فيها شرط لاستخدام بقية البوتات "
@@ -1226,7 +1272,13 @@ def handle_message(msg):
     text = (msg.get("text") or msg.get("caption") or "").strip()
     if text.startswith("/start"):
         set_contact(uid, False)
-        send(chat_id, S(lang, "center"), menu_kb(lang))
+        with _lock:
+            rec = _state.setdefault("users", {}).setdefault(str(uid), {})
+            again = bool(rec.get("greeted"))
+            rec["greeted"] = True
+            save_state()
+        send(chat_id, S(lang, "greet_again" if again else "greet"),
+             menu_kb(lang))
         return
     if text.startswith("/privacy"):
         send(chat_id, S(lang, "privacy"))
@@ -1237,6 +1289,11 @@ def handle_message(msg):
         send(chat_id, S(lang, "center"), menu_kb(lang))
         return
     touch_contact(uid)
+    if text and _FAREWELL_RE.match(text):
+        send(chat_id, S(lang, "bye"))
+        set_contact(uid, False)
+        close_ticket(current_ticket_ref(uid), "resolved")
+        return
     if not text:
         text = "[أرسل المستخدم وسائط دون نص]"
         ref, created, case = open_or_create_ticket(user, text, lang)
@@ -1274,6 +1331,11 @@ def handle_message(msg):
     if reply:
         # OUSIM: plain reply message, no header, no case footer
         send_html(chat_id, reply)
+    else:
+        # OUSIM escalation/end: one bubble + «رجوع ⬅️», 30-min cooldown
+        send(chat_id, S(lang, "escalated"), back_kb(lang))
+        set_contact(uid, False)
+        set_cooldown(uid)
     forward_to_owner(user, text, reply, stopped, ref=ref, case=case)
 
 
@@ -1294,6 +1356,14 @@ def handle_user_callback(cq):
     # alert + resume the SAME case (organized follow-up message),
     # never a new case.
     if data in ("contact", "new_chat"):
+        remaining = cooldown_remaining(uid)
+        if remaining:
+            tg("answerCallbackQuery", {
+                "callback_query_id": cq["id"],
+                "text": S(lang, "cooldown_wait").format(
+                    minutes=max(1, -(-remaining // 60))),
+                "show_alert": True})
+            return
         _ref, ticket = open_case(uid)
         if ticket:
             tg("answerCallbackQuery", {
@@ -1360,9 +1430,8 @@ def handle_user_callback(cq):
             edit(chat_id, msg_id, f"❓ {title}\n\n{reply}",
                  back_kb(lang), html_mode=True)
         else:
-            edit(chat_id, msg_id,
-                 f"❓ {title}\n\n{S(lang, 'escalated')}",
-                 back_kb(lang))
+            edit(chat_id, msg_id, S(lang, "escalated"), back_kb(lang))
+            set_cooldown(uid)
             forward_to_owner(user, question, "",
                              result.get("stopped", []))
 
@@ -1411,6 +1480,8 @@ def handle_callback(cq):
         rec = _state["forwarded"].get(str(msg_id)) or {}
         ref = rec.get("ref") if isinstance(rec, dict) else None
         close_ticket(ref or current_ticket_ref(target), "resolved")
+        send(target, S(user_lang(target), "bye"))
+        set_contact(target, False)
         body = rec.get("body") if isinstance(rec, dict) else None
         if msg_id and body:
             resolved = plain(body).replace("🔔 رسالة دعم جديدة",
