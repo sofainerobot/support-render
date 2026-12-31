@@ -214,9 +214,9 @@ STRINGS = {
         "center": ("مركز خدمة العملاء\n\n"
                    "اختر استفسارًا من القائمة، أو ابدأ محادثة مع "
                    "خدمة العملاء."),
-        "contact": "💬 التواصل مع خدمة العملاء",
-        "settings": "⚙️ الإعدادات",
-        "settings_text": "⚙️ الإعدادات\n\nاختر ما تريد تعديله.",
+        "contact": "التواصل مع خدمة العملاء 💬",
+        "settings": "الإعدادات ⚙️",
+        "settings_text": "الإعدادات ⚙️\n\nاختر ما تريد تعديله.",
         "change_lang": "🌐 تغيير اللغة",
         "back": "⬅️ رجوع",
         "contact_prompt": ("💬 التواصل مع خدمة العملاء\n\n"
@@ -227,12 +227,11 @@ STRINGS = {
         "holding": "⏳ جارٍ تجهيز الرد...",
         "press_contact": "اضغط 💬 التواصل مع خدمة العملاء لبدء المحادثة.",
         "describe": "وضّح المشكلة بالتفصيل.",
-        "cancel_request": "❌ إلغاء الطلب",
-        "registered": ("👋 {joined}\n\n"
-                       "🏷️ رقم الطلب: {case}"),
-        "joined": "{joined}",
-        "open_case": "لديك طلب مفتوح رقم {case} — سنتابعه معك",
-        "followup": "متابعة الطلب رقم {case}",
+        "cancel_request": "إلغاء الطلب ✖️",
+        "registered": "سُجّل الطلب.\nرقم المرجع: {ref}",
+        "joined_case": "{joined}\n\n📌 رقم الحالة: {case}",
+        "open_case": "لديك حالة مفتوحة رقم {case} — سنتابعه معك",
+        "followup": "متابعة الحالة رقم {case}",
         "problem_desc": "وصف المشكلة:",
         "unknown": "غير معروف",
         "ask": "ما هو استفسارك؟",
@@ -255,9 +254,9 @@ STRINGS = {
         "center": ("Customer Service Center\n\n"
                    "Choose a question from the menu, or start a chat "
                    "with customer service."),
-        "contact": "💬 Contact customer service",
-        "settings": "⚙️ Settings",
-        "settings_text": "⚙️ Settings\n\nChoose what you want to edit.",
+        "contact": "Contact customer service 💬",
+        "settings": "Settings ⚙️",
+        "settings_text": "Settings ⚙️\n\nChoose what you want to edit.",
         "change_lang": "🌐 Change language",
         "back": "⬅️ Back",
         "contact_prompt": ("💬 Contact customer service\n\n"
@@ -269,13 +268,12 @@ STRINGS = {
         "holding": "⏳ One moment, preparing your reply...",
         "press_contact": "Press 💬 Contact customer service to start the chat.",
         "describe": "Describe the problem in detail.",
-        "cancel_request": "❌ Cancel request",
-        "registered": ("👋 {joined}\n\n"
-                       "🏷️ Request number: {case}"),
-        "joined": "{joined}",
-        "open_case": ("You have an open request number {case} — "
+        "cancel_request": "Cancel request ✖️",
+        "registered": "Request registered.\nReference number: {ref}",
+        "joined_case": "{joined}\n\n📌 Case number: {case}",
+        "open_case": ("You have an open case number {case} — "
                       "we will follow it up with you"),
-        "followup": "Following up request number {case}",
+        "followup": "Following up case number {case}",
         "problem_desc": "Problem description:",
         "unknown": "Unknown",
         "ask": "What is your inquiry?",
@@ -298,9 +296,9 @@ STRINGS = {
         "center": ("Centre de service client\n\n"
                    "Choisissez une question dans le menu, ou démarrez "
                    "une conversation avec le service client."),
-        "contact": "💬 Contacter le service client",
-        "settings": "⚙️ Paramètres",
-        "settings_text": "⚙️ Paramètres\n\nChoisissez ce que vous "
+        "contact": "Contacter le service client 💬",
+        "settings": "Paramètres ⚙️",
+        "settings_text": "Paramètres ⚙️\n\nChoisissez ce que vous "
                          "voulez modifier.",
         "change_lang": "🌐 Changer la langue",
         "back": "⬅️ Retour",
@@ -314,13 +312,12 @@ STRINGS = {
         "holding": "⏳ Un instant, préparation de la réponse...",
         "press_contact": "Appuyez sur 💬 Contacter le service client pour démarrer la conversation.",
         "describe": "Décrivez le problème en détail.",
-        "cancel_request": "❌ Annuler la demande",
-        "registered": ("👋 {joined}\n\n"
-                       "🏷️ Numéro de demande : {case}"),
-        "joined": "{joined}",
-        "open_case": ("Vous avez une demande ouverte numéro {case} — "
-                      "nous la suivrons avec vous"),
-        "followup": "Suivi de la demande numéro {case}",
+        "cancel_request": "Annuler la demande ✖️",
+        "registered": "Demande enregistrée.\nNuméro de référence : {ref}",
+        "joined_case": "{joined}\n\n📌 Numéro de cas : {case}",
+        "open_case": ("Vous avez un cas ouvert numéro {case} — "
+                      "nous le suivrons avec vous"),
+        "followup": "Suivi du cas numéro {case}",
         "problem_desc": "Description du problème :",
         "unknown": "Inconnu",
         "ask": "Quelle est votre demande ?",
@@ -347,52 +344,50 @@ def S(lang, key):
     return STRINGS.get(lang, STRINGS["ar"])[key]
 
 
-# OUSIM-style rotating support agents (name, gender) — a different
-# agent joins each new request, with the correct Arabic verb.
-AGENTS = [("أحمد", "m"), ("مريم", "f"), ("خالد", "m"), ("سارة", "f"),
-          ("يوسف", "m"), ("نور", "f"), ("عمر", "m"), ("ليلى", "f"),
-          ("كريم", "m"), ("هبة", "f")]
+# OUSIM exact: rotating Latin agent names, verb always «انضم»
+# (screenshot: «انضم Nour إلى المحادثة», «انضم Mohamed إلى المحادثة»).
+AGENTS = ["Nour", "Mohamed", "Ahmed", "Mariam", "Khaled", "Sara",
+          "Youssef", "Omar", "Laila", "Karim", "Hiba"]
+
+# OUSIM case numbers are 5-digit (screenshot: 12582).
+CASE_BASE = 12581
 
 
-def agent_for_case(case):
+def agent_for_case(case, offset=0):
     try:
-        return AGENTS[(int(case) - 1) % len(AGENTS)]
+        return AGENTS[(int(case) - 1 + offset) % len(AGENTS)]
     except (TypeError, ValueError):
-        return AGENTS[0]
+        return AGENTS[offset % len(AGENTS)]
 
 
 def fmt_case(case):
     try:
-        return "#%04d" % int(case)
+        return str(CASE_BASE + int(case))
     except (TypeError, ValueError):
-        return "#%s" % case
+        return str(case)
 
 
-def joined_text(lang, case, ticket=None):
-    name, gender = ((ticket or {}).get("agent_name"),
-                    (ticket or {}).get("agent_gender"))
-    if not name:
-        name, gender = agent_for_case(case)
+def joined_text(lang, case, ticket=None, offset=0):
+    name = (ticket or {}).get("agent_name")
+    # stored pre-OUSIM Arabic names are replaced by the Latin rotation
+    if not name or name not in AGENTS or offset:
+        name = agent_for_case(case, offset)
     if lang == "en":
-        return "%s from support has joined the conversation" % name
+        return "%s has joined the conversation" % name
     if lang == "fr":
-        return "%s de l'assistance a rejoint la conversation" % name
-    verb = "انضمت" if gender == "f" else "انضم"
-    return "%s %s إلى المحادثة" % (verb, name)
+        return "%s a rejoint la conversation" % name
+    return "انضم %s إلى المحادثة" % name
 
 
-def registered_text(lang, case, ticket=None):
-    return S(lang, "registered").format(
+def registered_text(lang, ref):
+    """OUSIM: «سُجّل الطلب.\nرقم المرجع: 38D3BECE» (8-char hex)."""
+    return S(lang, "registered").format(ref=ref)
+
+
+def joined_case_text(lang, case, ticket=None):
+    """OUSIM: «انضم Nour إلى المحادثة\n\n📌 رقم الحالة: 12582»."""
+    return S(lang, "joined_case").format(
         joined=joined_text(lang, case, ticket), case=fmt_case(case))
-
-
-def reply_text(lang, case, reply, ticket=None):
-    name = (ticket or {}).get("agent_name") or agent_for_case(case)[0]
-    return "💬 %s:\n\n%s\n\n🏷️ %s %s" % (
-        name, reply,
-        {"ar": "رقم الطلب:", "en": "Request number:",
-         "fr": "Numéro de demande :"}.get(lang, "رقم الطلب:"),
-        fmt_case(case))
 
 
 def user_lang(uid):
@@ -473,8 +468,8 @@ def first_problem(ticket, lang):
 def resume_text(lang, ticket):
     """OUSIM organized follow-up message (HTML, quoted problem)."""
     case = (ticket or {}).get("case")
-    return (f"👋 {joined_text(lang, case, ticket)}\n\n"
-            f"🏷️ {S(lang, 'followup').format(case=fmt_case(case))}\n\n"
+    return (f"{joined_text(lang, case, ticket, offset=1)}\n\n"
+            f"📌 {S(lang, 'followup').format(case=fmt_case(case))}\n\n"
             f"📝 {S(lang, 'problem_desc')}\n"
             f"<blockquote>{html.escape(first_problem(ticket, lang))}"
             f"</blockquote>")
@@ -510,11 +505,9 @@ def open_or_create_ticket(user, text, lang):
             case = max(int(_state.get("case_counter") or 0),
                        max(existing, default=0)) + 1
             _state["case_counter"] = case
-            _agent = agent_for_case(case)
             _state["tickets"][ref] = {
                 "case": case,
-                "agent_name": _agent[0],
-                "agent_gender": _agent[1],
+                "agent_name": agent_for_case(case),
                 "uid": uid,
                 "username": user.get("username") or "",
                 "name": " ".join(x for x in (user.get("first_name"),
@@ -1117,7 +1110,7 @@ def user_info_text(uid):
     ref = current_ticket_ref(uid)
     if ref:
         case = ((_state.get("tickets") or {}).get(ref) or {}).get("case")
-        lines.append(f"• الطلب الحالي: 🏷️ رقم الطلب: {fmt_case(case)} (مفتوح)")
+        lines.append(f"• الحالة الحالية: 📌 رقم الحالة: {fmt_case(case)} (مفتوحة)")
     if uid in _state["banned"]:
         lines.append("• الحالة: 🚫 محظور")
     return "\n".join(lines)
@@ -1134,9 +1127,9 @@ def forward_to_owner(user, text, ai_reply, stopped=None, ref=None,
         who = "مستخدم"
     head = f"🔔 رسالة دعم جديدة\n👤 {who} — {user['id']}"
     if case:
-        head += f"\n🏷️ رقم الطلب: {fmt_case(case)}"
-    elif ref:
-        head += f"\n🎫 رقم المرجع: {ref}"
+        head += f"\n📌 رقم الحالة: {fmt_case(case)}"
+    if ref:
+        head += f"\nرقم المرجع: {ref}"
     if stopped:
         head += "\n⚠️ البوت متوقف فعلًا: " + "، ".join(stopped)
     if ai_reply:
@@ -1181,7 +1174,7 @@ def handle_owner_message(msg):
         return
     # route owner's reply to the user, from the bot
     if text:
-        res = send(target, f"💬 فريق الدعم:\n\n{text}")
+        res = send(target, text)
     else:
         res = tg("copyMessage", {"chat_id": target,
                                  "from_chat_id": chat_id,
@@ -1233,19 +1226,23 @@ def handle_message(msg):
         ref, created, case = open_or_create_ticket(user, text, lang)
         record_ticket_reply(ref, "")
         _t = (_state.get("tickets") or {}).get(ref)
-        send(chat_id, registered_text(lang, case, _t)
-             + "\n\n" + S(lang, "escalated"), cancel_kb(lang))
+        if created:
+            send(chat_id, registered_text(lang, ref))
+            send(chat_id, joined_case_text(lang, case, _t),
+                 cancel_kb(lang))
+            send(chat_id, S(lang, "ask"))
+        send(chat_id, S(lang, "escalated"))
         forward_to_owner(user, text, "", ref=ref, case=case)
         return
     ref, created, case = open_or_create_ticket(user, text, lang)
     ticket = (_state.get("tickets") or {}).get(ref)
-    reg_id = None
     if created:
-        # OUSIM: ONE clean registered message (agent joined + number)
-        res = send(chat_id, registered_text(lang, case, ticket),
-                   cancel_kb(lang))
-        if res and res.get("ok"):
-            reg_id = res["result"]["message_id"]
+        # OUSIM exact sequence: registered+reference, agent joined
+        # + case number, then «ما هو استفسارك؟»
+        send(chat_id, registered_text(lang, ref))
+        send(chat_id, joined_case_text(lang, case, ticket),
+             cancel_kb(lang))
+        send(chat_id, S(lang, "ask"))
     tg("sendChatAction", {"chat_id": chat_id, "action": "typing"})
     result = {}
     def _work():
@@ -1256,26 +1253,13 @@ def handle_message(msg):
     th.start()
     th.join(4.5)
     if th.is_alive():
-        # processing shown by editing the registered message in
-        # place — never an extra bubble
-        if reg_id:
-            edit(chat_id, reg_id,
-                 registered_text(lang, case, ticket)
-                 + "\n\n" + S(lang, "holding"), cancel_kb(lang))
         th.join(30)
     reply = result.get("reply", "")
     stopped = result.get("stopped", [])
     record_ticket_reply(ref, reply)
-    if reg_id:
-        # restore the clean registered message (drop processing line)
-        edit(chat_id, reg_id, registered_text(lang, case, ticket),
-             cancel_kb(lang))
     if reply:
-        send_html(chat_id, reply_text(lang, case, reply, ticket))
-    elif reg_id:
-        edit(chat_id, reg_id,
-             registered_text(lang, case, ticket)
-             + "\n\n" + S(lang, "escalated"), cancel_kb(lang))
+        # OUSIM: plain reply message, no header, no case footer
+        send_html(chat_id, reply)
     else:
         send(chat_id, S(lang, "escalated"))
     forward_to_owner(user, text, reply, stopped, ref=ref, case=case)
