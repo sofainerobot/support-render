@@ -223,6 +223,9 @@ STRINGS = {
         "greet_again": "أهلاً بك مرة أخرى. واش راك حاب تدير اليوم؟",
         "bye": "باي، تهلا في روحك.",
         "cooldown_wait": "⏳ يمكنك بدء محادثة جديدة بعد {minutes} دقيقة.",
+        "cooldown_msg": ("طلبك قيد المعالجة لدى المختص المسؤول.\n"
+                         "يمكنك بدء محادثة جديدة بعد {minutes} دقيقة."),
+        "cooldown_popup": "طلبك قيد المعالجة — انتظر {minutes} دقيقة",
         "contact_prompt": ("💬 التواصل مع خدمة العملاء\n\n"
                            "اكتب رسالتك هنا وسيرد عليك فريق الدعم "
                            "في أقرب وقت ممكن.\n\n"
@@ -270,6 +273,9 @@ STRINGS = {
         "greet_again": "Hello again. What would you like to do today?",
         "bye": "Bye, take care.",
         "cooldown_wait": "⏳ You can start a new conversation in {minutes} minutes.",
+        "cooldown_msg": ("Your request is being processed by the responsible specialist.\n"
+                         "You can start a new conversation in {minutes} minutes."),
+        "cooldown_popup": "Your request is being processed — wait {minutes} minutes",
         "contact_prompt": ("💬 Contact customer service\n\n"
                            "Write your message here and the support "
                            "team will reply as soon as possible.\n\n"
@@ -320,6 +326,9 @@ STRINGS = {
         "greet_again": "Bonjour à nouveau. Que souhaitez-vous faire aujourd'hui ?",
         "bye": "Au revoir, prenez soin de vous.",
         "cooldown_wait": "⏳ Vous pourrez démarrer une nouvelle conversation dans {minutes} minutes.",
+        "cooldown_msg": ("Votre demande est en cours de traitement par le spécialiste responsable.\n"
+                         "Vous pourrez démarrer une nouvelle conversation dans {minutes} minutes."),
+        "cooldown_popup": "Votre demande est en cours de traitement — attendez {minutes} minutes",
         "contact_prompt": ("💬 Contacter le service client\n\n"
                            "Écrivez votre message ici et l'équipe "
                            "d'assistance vous répondra dès que possible.\n\n"
@@ -465,6 +474,7 @@ def touch_contact(uid):
 
 
 COOLDOWN_SECS = 30 * 60  # OUSIM: new conversation after 30 min
+MAX_USER_MESSAGES = 10  # OUSIM: after 10 user messages -> escalation + cooldown
 
 
 def set_cooldown(uid, now=None):
@@ -1270,6 +1280,12 @@ def handle_message(msg):
     track_user(user)
     lang = user_lang(uid)
     text = (msg.get("text") or msg.get("caption") or "").strip()
+    remaining = cooldown_remaining(uid)
+    if remaining:
+        # OUSIM cooldown: any message gets exactly this + رجوع
+        send(chat_id, S(lang, "cooldown_msg").format(
+            minutes=max(1, -(-remaining // 60))), back_kb(lang))
+        return
     if text.startswith("/start"):
         set_contact(uid, False)
         with _lock:
@@ -1304,6 +1320,11 @@ def handle_message(msg):
             send(chat_id, joined_case_text(lang, case, _t))
             send(chat_id, S(lang, "ask"))
         forward_to_owner(user, text, "", ref=ref, case=case)
+        _t2 = (_state.get("tickets") or {}).get(ref) or {}
+        if len(_t2.get("messages") or []) >= MAX_USER_MESSAGES:
+            send(chat_id, S(lang, "escalated"), back_kb(lang))
+            set_contact(uid, False)
+            set_cooldown(uid)
         return
     ref, created, case = open_or_create_ticket(user, text, lang)
     ticket = (_state.get("tickets") or {}).get(ref)
@@ -1337,6 +1358,13 @@ def handle_message(msg):
         set_contact(uid, False)
         set_cooldown(uid)
     forward_to_owner(user, text, reply, stopped, ref=ref, case=case)
+    # OUSIM: 10 user messages -> escalation/end bubble, then the
+    # user cannot send/start a new conversation for 30 minutes
+    _t2 = (_state.get("tickets") or {}).get(ref) or {}
+    if reply and len(_t2.get("messages") or []) >= MAX_USER_MESSAGES:
+        send(chat_id, S(lang, "escalated"), back_kb(lang))
+        set_contact(uid, False)
+        set_cooldown(uid)
 
 
 def handle_user_callback(cq):
@@ -1360,7 +1388,7 @@ def handle_user_callback(cq):
         if remaining:
             tg("answerCallbackQuery", {
                 "callback_query_id": cq["id"],
-                "text": S(lang, "cooldown_wait").format(
+                "text": S(lang, "cooldown_popup").format(
                     minutes=max(1, -(-remaining // 60))),
                 "show_alert": True})
             return
