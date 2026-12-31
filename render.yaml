@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: helply-support-bot
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: SUPPORT_BOT_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ADAPTION_API_KEY
+        sync: false
+      # Optional: free Postgres connection string. When set, tickets/
+      # bans/users persist across restarts; without it, JSON in the
+      # container (lost on redeploy/restart).
+      - key: DATABASE_URL
+        sync: false
