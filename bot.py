@@ -346,8 +346,7 @@ def S(lang, key):
 
 # OUSIM exact: rotating Latin agent names, verb always «انضم»
 # (screenshot: «انضم Nour إلى المحادثة», «انضم Mohamed إلى المحادثة»).
-AGENTS = ["Nour", "Mohamed", "Ahmed", "Mariam", "Khaled", "Sara",
-          "Youssef", "Omar", "Laila", "Karim", "Hiba"]
+AGENTS = ["Nour", "Mohamed", "Sofiane", "Ritaj", "Maryam"]
 
 # OUSIM case numbers are 5-digit (screenshot: 12582).
 CASE_BASE = 12581
