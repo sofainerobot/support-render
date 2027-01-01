@@ -11,6 +11,8 @@ services:
         sync: false
       - key: ADAPTION_API_KEY
         sync: false
+      - key: AGNES_API_KEY
+        sync: false
       # Optional: free Postgres connection string. When set, tickets/
       # bans/users persist across restarts; without it, JSON in the
       # container (lost on redeploy/restart).

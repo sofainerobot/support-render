@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SOFAIN ROBOT support bot.
 
-User writes -> AI (Groq gpt-oss-120b + Adaption qwen4-35b raced in parallel, 4s timeout; reply to user within 5s, holding message if needed) answers easy
+User writes -> AI (Adaption glm-5.3-flash, then Agnes 3.1 Flash, then Groq gpt-oss-120b; 60s timeout each, one retry; canned Fusha fallback if all fail) answers easy
 common support questions in Fusha. EVERY user message + the AI reply is
 forwarded to the owner with [✍️ رد بنفسي] [🚫 حظر] buttons, so the
 owner always sees what the user asked and what the AI answered.
@@ -29,7 +29,8 @@ def read_json_response(r):
     return json.loads(r.read().decode("utf-8", "replace"))
 
 # Render build: secrets ONLY from env vars (set in Render dashboard).
-# SUPPORT_BOT_TOKEN, GROQ_API_KEY, ADAPTION_API_KEY, optional DATABASE_URL.
+# SUPPORT_BOT_TOKEN, GROQ_API_KEY, ADAPTION_API_KEY, AGNES_API_KEY,
+# optional DATABASE_URL.
 OWNER_ID = 8973322722          # @filaaman
 SECOND_OWNER_ID = 6098864857   # @claroak
 OWNERS = (OWNER_ID, SECOND_OWNER_ID)
@@ -702,7 +703,8 @@ WELCOME = STRINGS["ar"]["contact_prompt"]
 PRIVACY = STRINGS["ar"]["privacy"]
 ESCALATED_MSG = STRINGS["ar"]["escalated"]
 
-# --- AI lane: fast models raced in parallel (glm-5.3-flash measured 32-39s, removed). ---
+# --- AI lane: quality models, 60s timeout + one retry each (the old
+# 4s race timed out before glm-5.3-flash's measured 32-39s answers). ---
 SYSTEM = (
     "أنت موظف دعم بوتات SOFAIN ROBOT في محادثة حقيقية. "
     "أجب بلغة المستخدم ولهجته نفسها: دارجة جزائرية يقابلها دارجة "
@@ -760,40 +762,107 @@ def needs_human(text):
     return bool(_HARD_RE.search(text or ""))
 
 
-def _adaption_call(msgs, timeout=4):
-    payload = {"model": "qwen4-35b-a3b", "messages": msgs,
-               "temperature": 0.4, "max_tokens": 1024}
-    key = os.environ.get("ADAPTION_API_KEY", "").strip()
+def _chat_call(url, env_key, model, msgs, timeout=60):
+    key = os.environ.get(env_key, "").strip()
     if not key:
-        raise RuntimeError("ADAPTION_API_KEY not set")
+        raise RuntimeError(env_key + " not set")
+    payload = {"model": model, "messages": msgs,
+               "temperature": 0.4, "max_tokens": 2048}
     req = urllib.request.Request(
+        url, data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {key}",
+                 "User-Agent": "Mozilla/5.0"}, method="POST")
+    with urllib.request.build_opener(NoRedirect()).open(
+            req, timeout=timeout) as r:
+        data = read_json_response(r)
+    return (data["choices"][0]["message"]["content"] or "").strip()
+
+
+def _adaption_call(msgs, timeout=60):
+    return _chat_call(
         "https://api.prod.adaptionlabs.ai/api/v1/chat/completions",
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {key}",
-                 "User-Agent": "Mozilla/5.0"}, method="POST")
-    with urllib.request.build_opener(NoRedirect()).open(
-            req, timeout=timeout) as r:
-        data = read_json_response(r)
-    return (data["choices"][0]["message"]["content"] or "").strip()
+        "ADAPTION_API_KEY", "glm-5.3-flash", msgs, timeout)
 
 
-def _groq_call(msgs, timeout=4):
-    payload = {"model": "openai/gpt-oss-120b", "messages": msgs,
-               "temperature": 0.4, "max_tokens": 1024}
-    key = os.environ.get("GROQ_API_KEY", "").strip()
-    if not key:
-        raise RuntimeError("GROQ_API_KEY not set")
-    req = urllib.request.Request(
+def _agnes_call(msgs, timeout=60):
+    return _chat_call(
+        "https://apihub.agnes-ai.com/v1/chat/completions",
+        "AGNES_API_KEY", "agnes-3.1-flash", msgs, timeout)
+
+
+def _groq_call(msgs, timeout=60):
+    return _chat_call(
         "https://api.groq.com/openai/v1/chat/completions",
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {key}",
-                 "User-Agent": "Mozilla/5.0"}, method="POST")
-    with urllib.request.build_opener(NoRedirect()).open(
-            req, timeout=timeout) as r:
-        data = read_json_response(r)
-    return (data["choices"][0]["message"]["content"] or "").strip()
+        "GROQ_API_KEY", "openai/gpt-oss-120b", msgs, timeout)
+
+
+def _call_with_retry(fn, msgs, timeout=60):
+    """One retry on failure. Missing key: skip immediately, no retry."""
+    for attempt in (1, 2):
+        try:
+            return fn(msgs, timeout=timeout)
+        except RuntimeError:
+            raise  # env key missing: provider unavailable, skip it
+        except Exception as e:
+            print("ai call failed (attempt %d):" % attempt, e,
+                  flush=True)
+            if attempt == 2:
+                raise
+    return ""
+
+
+_CANNED_STOPPED = (
+    "إذا كان البوت الذي أنشأته متوقفًا أو لا يرد، جرّب هذه الخطوات "
+    "بالترتيب:\n"
+    "1. تأكد من اشتراكك في قناة «تطبيقات وأدوات» @sofaineroboot، "
+    "فالاشتراك فيها شرط لعمل البوتات.\n"
+    "2. افتح البوت وأرسل /start من جديد.\n"
+    "3. انتظر قليلًا ثم أعد المحاولة، فقد يكون التأخير مؤقتًا.\n"
+    "إذا استمرت المشكلة بعد ذلك، اكتب لنا هنا اسم البوت بالضبط "
+    "وسيتابع فريق الدعم حالتك.")
+_CANNED_GENERIC = (
+    "وصلت رسالتك إلى فريق الدعم وسيتم الرد عليك هنا. "
+    "وإذا كانت مشكلتك أن بوتًا لا يرد: تأكد أولًا من اشتراكك في قناة "
+    "«تطبيقات وأدوات» @sofaineroboot، ثم أرسل /start في البوت من جديد، "
+    "وانتظر قليلًا ثم أعد المحاولة.")
+
+
+def canned_answer(text, lang="ar"):
+    """Helpful fallback when every AI provider fails, so the user
+    always gets a reply (the owner is still notified as usual)."""
+    low = (text or "").lower()
+    stopped = bool(_STATUS_RE.search(text or "")) or any(
+        w in low for w in ("أنشأته", "انشاته", "صنعته", "مشكل", "مشكلة",
+                           "لا يعمل", "not working", "stopped"))
+    if lang == "en":
+        if stopped:
+            return ("If your bot stopped replying, try in order:\n"
+                    "1. Make sure you are subscribed to the channel "
+                    "@sofaineroboot (required for the bots to work).\n"
+                    "2. Open the bot and send /start again.\n"
+                    "3. Wait a little, then retry.\n"
+                    "If it still does not reply, tell us the bot's "
+                    "exact name here and support will follow up.")
+        return ("Your message reached the support team and will be "
+                "answered here. If a bot is not replying: subscribe "
+                "to @sofaineroboot, send /start in the bot, wait a "
+                "little and retry.")
+    if lang == "fr":
+        if stopped:
+            return ("Si votre bot ne répond plus, essayez dans "
+                    "l'ordre :\n"
+                    "1. Vérifiez votre abonnement à la chaîne "
+                    "@sofaineroboot (obligatoire pour les bots).\n"
+                    "2. Ouvrez le bot et envoyez /start à nouveau.\n"
+                    "3. Attendez un peu, puis réessayez.\n"
+                    "Si le problème continue, écrivez ici le nom exact "
+                    "du bot et le support suivra votre cas.")
+        return ("Votre message est bien arrivé au support et vous "
+                "recevrez une réponse ici. Si un bot ne répond pas : "
+                "abonnez-vous à @sofaineroboot, envoyez /start dans "
+                "le bot, attendez un peu et réessayez.")
+    return _CANNED_STOPPED if stopped else _CANNED_GENERIC
 
 
 # --- REAL live bot status (2026-12-31): checked before AI answers a
@@ -805,10 +874,10 @@ def _groq_call(msgs, timeout=4):
 _BOTS = [
     # (display, username, aliases, kind, target)
     ("مصنع البوتات", "cci6tebot",
-     ("صناعة بوتات", "صناعة البوتات", "المصنع", "cci6tebot"), "vm",
-     "t1-clone-bot.service"),
-    ("Q-MIN", "ai5zbot", ("q-min", "qmin", "ai5zbot", "كيو مين"), "vm",
-     "zaka-ai-bot.service"),
+     ("صناعة بوتات", "صناعة البوتات", "المصنع", "cci6tebot"), "render",
+     "https://factory-bot-vlwq.onrender.com"),
+    ("Q-MIN", "ai5zbot", ("q-min", "qmin", "ai5zbot", "كيو مين"),
+     "render", "https://qmin-bot.onrender.com"),
     ("الأدوات", "Tools7bot", ("tools7", "الأدوات"), "vm",
      "sfain-bot.service"),
     ("التمويل", "FinChss_Bot", ("التمويل", "finchss"), "vm",
@@ -826,9 +895,9 @@ _BOTS = [
     ("وكيل المبيعات", "SalesAgentDZbot", ("المبيعات", "salesagent"),
      "vm", "human-sales-bot.service"),
     ("بوت الموافقة", "Jskdbdldbdkbot", ("الموافقة", "jskdbdldbdk"),
-     "vm", "approval-bot.service"),
-    ("بوت الدعم", "helply_support_bot", ("الدعم", "helply"), "vm",
-     "support-bot.service"),
+     "render", "https://approval-bot-bjuf.onrender.com"),
+    ("بوت الدعم", "helply_support_bot", ("الدعم", "helply"), "render",
+     "https://helply-support-bot.onrender.com"),
     ("ASTA", "blyzbot", ("asta", "أستا", "blyzbot"), "render",
      "custom.telegram-roha-bot"),
     ("التحميل", "svdzbot", ("التحميل", "svdzbot", "allsaver"), "render",
@@ -854,9 +923,19 @@ def _vm_active(service):
     return None
 
 
-def _render_active(connector):
-    # Other bots' tokens are not available on Render. Unknown.
-    return None
+def _render_active(target):
+    # Render bots with a health URL: real HTTP check. Entries whose
+    # target is not a URL cannot be verified from here: unknown.
+    if not (target or "").startswith("http"):
+        return None
+    try:
+        req = urllib.request.Request(
+            target, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.build_opener(NoRedirect()).open(
+                req, timeout=10) as r:
+            return 200 <= r.status < 400
+    except Exception:
+        return False
 
 
 def _factory_created_usernames():
@@ -885,8 +964,10 @@ def check_bot_status(bot):
         ok = False
     elif username == "helply_support_bot":
         ok = True  # this very bot is answering
+    elif kind == "render":
+        ok = _render_active(target)  # health URL, or None if no URL
     else:
-        ok = None  # cannot verify from Render; never claim either way
+        ok = None  # VM bot: cannot verify from Render, never claim
     _status_cache[username] = (time.time(), ok)
     return ok
 
@@ -905,10 +986,23 @@ def live_status_for(text):
     created_note = ""
     for uname in re.findall(r"@([A-Za-z0-9_]{5,})", text or ""):
         if uname.lower() in _factory_created_usernames():
-            factory_ok = _vm_active("t1-clone-bot.service")
-            created_note = (f"بوت مصنوع في المصنع @{uname}: "
-                            "لا يمكن التحقق من حالته الآن، أعد المحاولة "
-                            "بعد قليل وسيُصلَح تلقائيًا إن كان متوقفًا")
+            # Created bots run inside the factory (Render); its
+            # health URL decides whether they can answer.
+            factory_ok = _render_active(
+                "https://factory-bot-vlwq.onrender.com")
+            if factory_ok:
+                created_note = (f"بوت مصنوع في المصنع @{uname}: "
+                                "المصنع يعمل الآن، أرسل /start في "
+                                "البوت وتأكد من الاشتراك في القناة")
+            elif factory_ok is False:
+                created_note = (f"بوت مصنوع في المصنع @{uname}: "
+                                "المصنع متوقف حاليًا وسيعود قريبًا، "
+                                "أعد المحاولة بعد قليل")
+            else:
+                created_note = (f"بوت مصنوع في المصنع @{uname}: "
+                                "لا يمكن التحقق من حالته الآن، أعد "
+                                "المحاولة بعد قليل وسيُصلَح تلقائيًا "
+                                "إن كان متوقفًا")
             return created_note, []
     if not matched:
         matched = [b for b in _BOTS if b[3] != "spare"]  # كل البوتات
@@ -1093,8 +1187,12 @@ _LANG_INSTRUCTION = {
 
 
 def ai_answer(text, status_ctx=None, lang="ar", history=None):
-    """Return AI reply, or '' to escalate. Fast models raced in
-    parallel, 4s hard timeout per attempt (user reply <5s rule)."""
+    """Return AI reply, or '' to escalate (hard/human cases only).
+
+    Chain: Adaption glm-5.3-flash -> Agnes 3.1 Flash -> Groq, each
+    60s timeout with one retry (missing key = skipped). If every
+    provider fails, a canned helpful answer is returned so the user
+    is never left without a reply; the owner is still notified."""
     if needs_human(text):
         return ""
     lang_rule = _LANG_INSTRUCTION.get(lang, _LANG_INSTRUCTION["ar"])
@@ -1110,23 +1208,20 @@ def ai_answer(text, status_ctx=None, lang="ar", history=None):
             msgs.append({"role": "assistant", "content": m["ai_reply"]})
     if not msgs or msgs[-1] != {"role": "user", "content": text}:
         msgs.append({"role": "user", "content": text})
-    from concurrent.futures import ThreadPoolExecutor, as_completed
-    ex = ThreadPoolExecutor(max_workers=2)
-    futs = [ex.submit(fn, msgs) for fn in (_groq_call, _adaption_call)]
-    try:
-        for fut in as_completed(futs, timeout=4.5):
-            try:
-                out = fut.result()
-            except Exception as e:
-                print("ai failed:", e, flush=True)
-                continue
-            if out and "[[ESCALATE]]" not in out:
-                return out
-    except Exception:
-        print("ai race timeout", flush=True)
-    finally:
-        ex.shutdown(wait=False)
-    return ""
+    for fn in (_adaption_call, _agnes_call, _groq_call):
+        try:
+            out = _call_with_retry(fn, msgs, timeout=60)
+        except RuntimeError:
+            continue  # key not set: provider skipped
+        except Exception as e:
+            print("ai provider failed:", fn.__name__, e, flush=True)
+            continue
+        if out and "[[ESCALATE]]" in out:
+            return ""  # model judged it needs a human
+        if out:
+            return out
+    print("all ai providers failed; canned fallback", flush=True)
+    return canned_answer(text, lang)
 
 
 def owner_kb(uid):
@@ -1345,7 +1440,10 @@ def handle_message(msg):
     th.start()
     th.join(4.5)
     if th.is_alive():
-        th.join(30)
+        # AI chain can take a while (60s timeouts + retries):
+        # tell the user, then wait for the real answer.
+        send(chat_id, S(lang, "holding"))
+        th.join(380)
     reply = result.get("reply", "")
     stopped = result.get("stopped", [])
     record_ticket_reply(ref, reply)
@@ -1451,7 +1549,7 @@ def handle_user_callback(cq):
         th.join(4.5)
         if th.is_alive():
             edit(chat_id, msg_id, S(lang, "holding"), back_kb(lang))
-            th.join(30)
+            th.join(380)
         reply = result.get("reply", "")
         title = labels[lang]
         if reply:
