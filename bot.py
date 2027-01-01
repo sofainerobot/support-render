@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """SOFAIN ROBOT support bot.
 
-User writes -> AI (Adaption glm-5.3-flash, then Agnes 3.1 Flash, then Groq gpt-oss-120b; 60s timeout each, one retry; canned Fusha fallback if all fail) answers easy
-common support questions in Fusha. EVERY user message + the AI reply is
+User writes -> AI (Adaption glm-5.3-flash, then Agnes 3.1 Flash, then Groq gpt-oss-120b; 60s timeout each, one retry; canned Darja fallback if all fail) answers easy
+common support questions in short friendly Darja, OUSIM style. EVERY user message + the AI reply is
 forwarded to the owner with [✍️ رد بنفسي] [🚫 حظر] buttons, so the
 owner always sees what the user asked and what the AI answered.
 Hard / angry / payment / account-specific messages, or a user asking
@@ -12,7 +12,7 @@ forwarded message) and the reply reaches the user from the bot.
 
 Token: env SUPPORT_BOT_TOKEN, else Secure Vault connector
 custom.telegram-support-bot, new sofaine support bot (surrogate only). Never hardcode a token.
-No channel gate (support bot, removed 2026-12-31 at owner order). Anti-spam 3s. Bot-facing text Fusha.
+No channel gate (support bot, removed 2026-12-31 at owner order). Anti-spam 3s. Bot-facing text OUSIM-style Darja.
 """
 import html
 import json
@@ -220,9 +220,13 @@ STRINGS = {
         "settings_text": "الإعدادات ⚙️\n\nاختر ما تريد تعديله.",
         "change_lang": "🌐 تغيير اللغة",
         "back": "رجوع ⬅️",
-        "greet": "أهلًا بك. كيف يمكنني مساعدتك اليوم؟",
-        "greet_again": "أهلًا بك مرة أخرى. كيف يمكنني مساعدتك اليوم؟",
-        "bye": "إلى اللقاء، اعتنِ بنفسك.",
+        "greet": ("أهلاً بك في SUPPORT BOT. واش راك حاب تفعل ولا "
+                  "واش هي المشكلة لي راك تواجهها؟"),
+        "greet_again": ("أهلاً بك في SUPPORT BOT. واش راك حاب تفعل ولا "
+                        "واش هي المشكلة لي راك تواجهها؟"),
+        "repeat": ("يا خويا، راك غير تعاود فيها. قولي برك، واش هي "
+                   "المشكلة لي راك تواجهها؟"),
+        "bye": "باي، تهلا في روحك.",
         "cooldown_wait": "⏳ يمكنك بدء محادثة جديدة بعد {minutes} دقيقة.",
         "cooldown_msg": ("طلبك قيد المعالجة لدى المختص المسؤول.\n"
                          "يمكنك بدء محادثة جديدة بعد {minutes} دقيقة."),
@@ -231,14 +235,14 @@ STRINGS = {
                            "اكتب رسالتك هنا وسيرد عليك فريق الدعم "
                            "في أقرب وقت ممكن.\n\n"
                            "🕐 نستقبل رسائلك على مدار الساعة."),
-        "escalated": ("📩 أُحيل طلبك إلى المشرف المسؤول مع كامل بياناته\n"
+        "escalated": ("📩 أُحيل طلبك إلى المشرف المسؤول مع كامل بياناته، "
                       "ستصلك المتابعة على هذه المحادثة.\n\n"
                       "💬 تم إنهاء الدردشة.\n\n"
                       "⏳ يمكنك بدء محادثة جديدة بعد 30 دقيقة."),
         "holding": "⏳ جارٍ تجهيز الرد...",
-        "media_received": "وصلت رسالتك إلى فريق الدعم، وسيتم الرد عليك هنا.",
+        "media_received": "وصلتني رسالتك يا خويا، نرد عليك هنا.",
         "press_contact": "اضغط 💬 التواصل مع خدمة العملاء لبدء المحادثة.",
-        "describe": "وضّح المشكلة بالتفصيل.",
+        "describe": "قولي برك، واش هي المشكلة لي راك تواجهها؟",
         "cancel_request": "إلغاء الطلب ✖️",
         "registered": "سُجّل الطلب.\nرقم المرجع: {ref}",
         "joined_case": "{joined}\n\n📌 رقم الحالة: {case}",
@@ -273,6 +277,8 @@ STRINGS = {
         "back": "Back ⬅️",
         "greet": "Hello. What would you like to do today?",
         "greet_again": "Hello again. What would you like to do today?",
+        "repeat": ("You are just repeating yourself. Just tell me, "
+                   "what is the problem you are facing?"),
         "bye": "Bye, take care.",
         "cooldown_wait": "⏳ You can start a new conversation in {minutes} minutes.",
         "cooldown_msg": ("Your request is being processed by the responsible specialist.\n"
@@ -327,6 +333,8 @@ STRINGS = {
         "back": "Retour ⬅️",
         "greet": "Bonjour. Que souhaitez-vous faire aujourd'hui ?",
         "greet_again": "Bonjour à nouveau. Que souhaitez-vous faire aujourd'hui ?",
+        "repeat": ("Vous répétez la même chose. Dites-moi simplement, "
+                   "quel est le problème que vous rencontrez ?"),
         "bye": "Au revoir, prenez soin de vous.",
         "cooldown_wait": "⏳ Vous pourrez démarrer une nouvelle conversation dans {minutes} minutes.",
         "cooldown_msg": ("Votre demande est en cours de traitement par le spécialiste responsable.\n"
@@ -709,12 +717,13 @@ ESCALATED_MSG = STRINGS["ar"]["escalated"]
 # --- AI lane: quality models, 60s timeout + one retry each (the old
 # 4s race timed out before glm-5.3-flash's measured 32-39s answers). ---
 SYSTEM = (
-    "أنت موظف دعم بوتات SOFAIN ROBOT. افهم قصد المستخدم رغم "
-    "الأخطاء الإملائية والدارجة ولا تصحح كتابته أبدًا. أجب بنفس "
-    "لغة المستخدم دائمًا: عربية أو دارجة يقابلها رد بالفصحى، "
-    "إنجليزية تقابلها إنجليزية، فرنسية تقابلها فرنسية، وأي لغة "
-    "أخرى يقابلها نفسها، إلا إذا طلب المستخدم صراحة الرد بلغة "
-    "مختلفة فالتزم بما طلبه. "
+    "أنت موظف دعم بوتات SOFAIN ROBOT، تتكلم كيما بوت دعم OUSIM: "
+    "قصير، ودي، مباشر. افهم قصد المستخدم رغم الأخطاء الإملائية "
+    "والدارجة ولا تصحح كتابته أبدًا. أجب بنفس لغة المستخدم دائمًا: "
+    "عربية أو دارجة يقابلها رد بالدارجة الجزائرية الخفيفة (يا خويا، "
+    "قولي برك، واش، راك، حاب)، إنجليزية تقابلها إنجليزية، فرنسية "
+    "تقابلها فرنسية، وأي لغة أخرى يقابلها نفسها، إلا إذا طلب "
+    "المستخدم صراحة الرد بلغة مختلفة فالتزم بما طلبه. "
     "أجب على كل الأسئلة تقريبًا بنفسك، ولا تصعّد إلا "
     "في الحالات المذكورة في النهاية.\n"
     "معلومات ثابتة: بوت الدعم هذا لا يشترط أي اشتراك. القناة «تطبيقات "
@@ -745,16 +754,14 @@ SYSTEM = (
     "لا تخترع روابط أو أسعارًا أو وعودًا. لا تخترع أوامر أبدًا: "
     "الأوامر الموجودة فقط هي المذكورة في التعليمات، وأي أمر غير مذكور "
     "غير موجود (مثال: لا يوجد أمر /daily في Q-MIN).\n"
-    "عربية صافية دائمًا عند الرد بالعربية: فصحى فقط، بلا دارجة أبدًا "
-    "(ممنوع: تقدر، واش، راك، حاب، بزاف، مليح، صحيت، تهلا، باي) "
-    "وبلا كلمات أو أجزاء لاتينية داخل الجمل العربية (يُستثنى فقط "
-    "اسم مستخدم بوت وأمر مثل /start واسم علم لا بديل له)، "
-    "وبلا «صوابه» وبلا تصحيح ذاتي وبلا جمل ناقصة. "
-    "راجع الأسماء والأرقام قبل الإرسال واكتب الصواب مباشرة. "
-    "تنسيق الرد مثل Q-MIN تمامًا: الجواب المباشر أولًا، ثم عناوين "
-    "قصيرة بإيموجي عند الحاجة، ونقاط تبدأ بـ •، وأسطر فارغة بين "
-    "الفقرات، وكل رابط في سطر وحده. بلا جداول وبلا ** وبلا ## "
-    "وبلا أسوار ``` أبدًا. جواب كامل منظم بلا إطالة زائدة.")
+    "أسلوب الرد كيما OUSIM تمامًا: محادثة قصيرة وودية، جملة إلى "
+    "أربع جمل قصيرة في الغالب، مباشرة بلا مقدمات وبلا قوائم منظمة "
+    "طويلة وبلا عناوين. القائمة المرقمة القصيرة فقط إذا كان الحل "
+    "خطوات فعلًا. إذا كانت الرسالة غامضة أو ناقصة، اسأل سؤالًا "
+    "واحدًا قصيرًا: قولي برك، واش هي المشكلة لي راك تواجهها؟ "
+    "بلا «صوابه» وبلا تصحيح ذاتي وبلا جمل ناقصة، وبلا جداول وبلا "
+    "** وبلا ## وبلا أسوار ``` أبدًا. راجع الأسماء والأرقام قبل "
+    "الإرسال.")
 
 _HARD_RE = re.compile(
     r"(إنسان|بشري|المدير|المسؤول|الإدارة|دعم بشري|human|admin|owner|"
@@ -819,19 +826,15 @@ def _call_with_retry(fn, msgs, timeout=60):
 
 
 _CANNED_STOPPED = (
-    "إذا كان البوت الذي أنشأته متوقفًا أو لا يرد، جرّب هذه الخطوات "
-    "بالترتيب:\n"
-    "1. تأكد من اشتراكك في قناة «تطبيقات وأدوات» @sofaineroboot، "
-    "فالاشتراك فيها شرط لعمل البوتات.\n"
-    "2. افتح البوت وأرسل /start من جديد.\n"
-    "3. انتظر قليلًا ثم أعد المحاولة، فقد يكون التأخير مؤقتًا.\n"
-    "إذا استمرت المشكلة بعد ذلك، اكتب لنا هنا اسم البوت بالضبط "
-    "وسيتابع فريق الدعم حالتك.")
+    "يا خويا، جرّب هذي بالترتيب:\n"
+    "1. تأكد بلي راك مشترك في قناة @sofaineroboot.\n"
+    "2. افتح البوت ودير /start من جديد.\n"
+    "3. استنى شوية وعاود جرّب.\n"
+    "إذا بقى ما يردش، قولي هنا اسم البوت بالضبط ونكملو معاك.")
 _CANNED_GENERIC = (
-    "وصلت رسالتك إلى فريق الدعم وسيتم الرد عليك هنا. "
-    "وإذا كانت مشكلتك أن بوتًا لا يرد: تأكد أولًا من اشتراكك في قناة "
-    "«تطبيقات وأدوات» @sofaineroboot، ثم أرسل /start في البوت من جديد، "
-    "وانتظر قليلًا ثم أعد المحاولة.")
+    "وصلتني رسالتك يا خويا، نرد عليك هنا. وإذا كان بوت ما يردش عليك: "
+    "تأكد بلي راك مشترك في @sofaineroboot، ودير /start في البوت، "
+    "واستنى شوية وعاود.")
 
 
 def canned_answer(text, lang="ar"):
@@ -1096,16 +1099,9 @@ def plain(text):
     t = re.sub(r"(?m)^#{1,6}\s*", "", t)
     t = re.sub(r"(?m)^\s*[-*•]\s+", "• ", t)
     t = t.replace("**", "").replace("__", "").replace("`", "")
-    # Arabic purity: no Darja, no «صوابه» self-correction fragments
+    # OUSIM Darja stays as-is; only drop «صوابه» fragments
     t = re.sub(r"\S*\.\.\.\s*صوابه:\s*", "", t)
     t = t.replace("صوابه:", "")
-    for _d, _f in (("تقدر", "يمكنك"), ("تقدري", "يمكنك"),
-                   ("واش راك حاب", "ماذا تريد"), ("واش", "ما"),
-                   ("راك حاب", "تريد"), ("حاب تدير", "تريد أن تفعل"), ("تدير", "تفعل"),
-                   ("بزاف", "كثيرًا"), ("مليح", "جيد"),
-                   ("صحيت", "شكرًا لك"), ("تهلا في روحك", "اعتنِ بنفسك"),
-                   ("بسيطة جدًا", "بسيطة"), ("بسيطة جدا", "بسيطة")):
-        t = re.sub(r"(?<![\w@])" + re.escape(_d) + r"(?![\w])", _f, t)
     t = re.sub(r"(?<!\w)\*(?!\w)", "", t)  # stray single stars
     t = re.sub(r"[ \t]+\n", "\n", t)
     t = re.sub(r"\n{3,}", "\n\n", t)
@@ -1186,23 +1182,19 @@ def send_html(chat_id, text, kb=None):
 
 
 _LANG_INSTRUCTION = {
-    "ar": ("افهم قصد المستخدم رغم الأخطاء والدارجة، وأجب بالفصحى "
-           "الصافية دائمًا بلا دارجة أبدًا (ممنوع تقدر/واش/راك/حاب/"
-           "بزاف) وبلا أجزاء لاتينية داخل الجمل وبلا «صوابه»، إلا "
-           "إذا طلب لغة أخرى صراحة. تنسيق Q-MIN: جواب "
-           "مباشر أولًا، عناوين بإيموجي، نقاط •، أسطر فارغة، كل "
-           "رابط في سطر وحده، بلا جداول وبلا ** وبلا ```، وجواب "
-           "كامل لا يتقطع."),
+    "ar": ("افهم قصد المستخدم رغم الأخطاء، وأجب بالدارجة الجزائرية "
+           "الخفيفة كيما OUSIM: قصير وودي ومباشر، جملة إلى أربع جمل، "
+           "بلا قوائم طويلة إلا إذا كان الحل خطوات، وبلا «صوابه» "
+           "وبلا ** وبلا ```، إلا إذا طلب لغة أخرى صراحة."),
     "en": "IMPORTANT: The user chose English. Answer in English ONLY "
           "(this overrides any Arabic/Fusha instruction above), "
-          "Q-MIN style: direct answer first, emoji headings, "
-          "• bullets, blank lines, each link on its own line, "
-          "no tables, no code fences, complete answer, one clarifying "
-          "question if vague, direct answer if clear, no markdown stars (**).",
+          "short and friendly like OUSIM support: one to four short "
+          "sentences, direct, no long lists unless the fix is steps, "
+          "one clarifying question if vague, no markdown stars (**).",
     "fr": "IMPORTANT : l'utilisateur a choisi le français. Réponds "
           "uniquement en français (cela remplace toute instruction "
-          "d'arabe ci-dessus), de façon organisée et propre, sans "
-          "étoiles markdown (**).",
+          "d'arabe ci-dessus), court et amical comme le support OUSIM, "
+          "sans étoiles markdown (**).",
 }
 
 
@@ -1373,6 +1365,12 @@ def handle_owner_message(msg):
          else "❌ لم يصل الرد، ربما حظر المستخدم البوت.")
 
 
+def _norm_repeat(text):
+    """Normalize for repetition detection (spacing/punct/case)."""
+    t = re.sub(r"[^\w\u0621-\u064A\u0660-\u0669]+", " ", (text or "").lower())
+    return " ".join(t.split())
+
+
 def handle_message(msg):
     chat = msg.get("chat") or {}
     if chat.get("type") != "private":
@@ -1405,12 +1403,19 @@ def handle_message(msg):
         set_contact(uid, False)
         with _lock:
             rec = _state.setdefault("users", {}).setdefault(str(uid), {})
-            again = bool(rec.get("greeted"))
+            # OUSIM repetition: consecutive /start with nothing between
+            repeated = rec.get("last_action") == "start"
             rec["greeted"] = True
+            rec["last_action"] = "start"
             save_state()
-        send(chat_id, S(lang, "greet_again" if again else "greet"),
+        send(chat_id, S(lang, "repeat" if repeated else "greet"),
              menu_kb(lang))
         return
+    with _lock:
+        _rec = _state.setdefault("users", {}).setdefault(str(uid), {})
+        if _rec.get("last_action") == "start":
+            _rec["last_action"] = "msg"
+            save_state()
     if text.startswith("/privacy"):
         send(chat_id, S(lang, "privacy"))
         return
@@ -1456,14 +1461,22 @@ def handle_message(msg):
     hold = send(chat_id, S(lang, "holding"))
     hold_id = ((hold or {}).get("result") or {}).get("message_id")
     result = {}
-    def _work():
-        status_ctx, stopped = live_status_for(text)
-        result["stopped"] = stopped
-        result["reply"] = ai_answer(text, status_ctx, lang,
-                                        (ticket or {}).get("messages"))
-    th = threading.Thread(target=_work, daemon=True)
-    th.start()
-    th.join(380)
+    # OUSIM repetition: same question as the previous one -> gentle
+    # «راك تعاود فيها» instead of a fresh AI answer.
+    _prev = [m for m in ((ticket or {}).get("messages") or [])[:-1]
+             if m.get("text")]
+    if _prev and _norm_repeat(_prev[-1]["text"]) == _norm_repeat(text) \
+            and _norm_repeat(text):
+        result["reply"] = S(lang, "repeat")
+    else:
+        def _work():
+            status_ctx, stopped = live_status_for(text)
+            result["stopped"] = stopped
+            result["reply"] = ai_answer(text, status_ctx, lang,
+                                            (ticket or {}).get("messages"))
+        th = threading.Thread(target=_work, daemon=True)
+        th.start()
+        th.join(380)
     reply = result.get("reply", "")
     stopped = result.get("stopped", [])
     record_ticket_reply(ref, reply)
