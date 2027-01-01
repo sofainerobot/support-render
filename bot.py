@@ -220,9 +220,9 @@ STRINGS = {
         "settings_text": "الإعدادات ⚙️\n\nاختر ما تريد تعديله.",
         "change_lang": "🌐 تغيير اللغة",
         "back": "رجوع ⬅️",
-        "greet": "أهلا بك. واش راك حاب تدير اليوم؟",
-        "greet_again": "أهلاً بك مرة أخرى. واش راك حاب تدير اليوم؟",
-        "bye": "باي، تهلا في روحك.",
+        "greet": "أهلًا بك. كيف يمكنني مساعدتك اليوم؟",
+        "greet_again": "أهلًا بك مرة أخرى. كيف يمكنني مساعدتك اليوم؟",
+        "bye": "إلى اللقاء، اعتنِ بنفسك.",
         "cooldown_wait": "⏳ يمكنك بدء محادثة جديدة بعد {minutes} دقيقة.",
         "cooldown_msg": ("طلبك قيد المعالجة لدى المختص المسؤول.\n"
                          "يمكنك بدء محادثة جديدة بعد {minutes} دقيقة."),
@@ -236,12 +236,13 @@ STRINGS = {
                       "💬 تم إنهاء الدردشة.\n\n"
                       "⏳ يمكنك بدء محادثة جديدة بعد 30 دقيقة."),
         "holding": "⏳ جارٍ تجهيز الرد...",
+        "media_received": "وصلت رسالتك إلى فريق الدعم، وسيتم الرد عليك هنا.",
         "press_contact": "اضغط 💬 التواصل مع خدمة العملاء لبدء المحادثة.",
         "describe": "وضّح المشكلة بالتفصيل.",
         "cancel_request": "إلغاء الطلب ✖️",
         "registered": "سُجّل الطلب.\nرقم المرجع: {ref}",
         "joined_case": "{joined}\n\n📌 رقم الحالة: {case}",
-        "open_case": "لديك حالة مفتوحة رقم {case} — سنتابعه معك",
+        "open_case": "لديك محادثة مفتوحة — سنتابعها معك",
         "followup": "متابعة الحالة رقم {case}",
         "problem_desc": "وصف المشكلة:",
         "unknown": "غير معروف",
@@ -287,12 +288,13 @@ STRINGS = {
                       "💬 The chat has ended.\n\n"
                       "⏳ You can start a new conversation in 30 minutes."),
         "holding": "⏳ One moment, preparing your reply...",
+        "media_received": "Your message reached the support team and will be answered here.",
         "press_contact": "Press 💬 Contact customer service to start the chat.",
         "describe": "Describe the problem in detail.",
         "cancel_request": "Cancel request ✖️",
         "registered": "Request registered.\nReference number: {ref}",
         "joined_case": "{joined}\n\n📌 Case number: {case}",
-        "open_case": ("You have an open case number {case} — "
+        "open_case": ("You have an open conversation — "
                       "we will follow it up with you"),
         "followup": "Following up case number {case}",
         "problem_desc": "Problem description:",
@@ -341,13 +343,14 @@ STRINGS = {
                       "⏳ Vous pourrez démarrer une nouvelle conversation "
                       "dans 30 minutes."),
         "holding": "⏳ Un instant, préparation de la réponse...",
+        "media_received": "Votre message est bien arrivé au support ; vous recevrez une réponse ici.",
         "press_contact": "Appuyez sur 💬 Contacter le service client pour démarrer la conversation.",
         "describe": "Décrivez le problème en détail.",
         "cancel_request": "Annuler la demande ✖️",
         "registered": "Demande enregistrée.\nNuméro de référence : {ref}",
         "joined_case": "{joined}\n\n📌 Numéro de cas : {case}",
-        "open_case": ("Vous avez un cas ouvert numéro {case} — "
-                      "nous le suivrons avec vous"),
+        "open_case": ("Vous avez une conversation ouverte — "
+                      "nous la suivrons avec vous"),
         "followup": "Suivi du cas numéro {case}",
         "problem_desc": "Description du problème :",
         "unknown": "Inconnu",
@@ -742,6 +745,12 @@ SYSTEM = (
     "لا تخترع روابط أو أسعارًا أو وعودًا. لا تخترع أوامر أبدًا: "
     "الأوامر الموجودة فقط هي المذكورة في التعليمات، وأي أمر غير مذكور "
     "غير موجود (مثال: لا يوجد أمر /daily في Q-MIN).\n"
+    "عربية صافية دائمًا عند الرد بالعربية: فصحى فقط، بلا دارجة أبدًا "
+    "(ممنوع: تقدر، واش، راك، حاب، بزاف، مليح، صحيت، تهلا، باي) "
+    "وبلا كلمات أو أجزاء لاتينية داخل الجمل العربية (يُستثنى فقط "
+    "اسم مستخدم بوت وأمر مثل /start واسم علم لا بديل له)، "
+    "وبلا «صوابه» وبلا تصحيح ذاتي وبلا جمل ناقصة. "
+    "راجع الأسماء والأرقام قبل الإرسال واكتب الصواب مباشرة. "
     "تنسيق الرد مثل Q-MIN تمامًا: الجواب المباشر أولًا، ثم عناوين "
     "قصيرة بإيموجي عند الحاجة، ونقاط تبدأ بـ •، وأسطر فارغة بين "
     "الفقرات، وكل رابط في سطر وحده. بلا جداول وبلا ** وبلا ## "
@@ -1087,6 +1096,16 @@ def plain(text):
     t = re.sub(r"(?m)^#{1,6}\s*", "", t)
     t = re.sub(r"(?m)^\s*[-*•]\s+", "• ", t)
     t = t.replace("**", "").replace("__", "").replace("`", "")
+    # Arabic purity: no Darja, no «صوابه» self-correction fragments
+    t = re.sub(r"\S*\.\.\.\s*صوابه:\s*", "", t)
+    t = t.replace("صوابه:", "")
+    for _d, _f in (("تقدر", "يمكنك"), ("تقدري", "يمكنك"),
+                   ("واش راك حاب", "ماذا تريد"), ("واش", "ما"),
+                   ("راك حاب", "تريد"), ("حاب تدير", "تريد أن تفعل"), ("تدير", "تفعل"),
+                   ("بزاف", "كثيرًا"), ("مليح", "جيد"),
+                   ("صحيت", "شكرًا لك"), ("تهلا في روحك", "اعتنِ بنفسك"),
+                   ("بسيطة جدًا", "بسيطة"), ("بسيطة جدا", "بسيطة")):
+        t = re.sub(r"(?<![\w@])" + re.escape(_d) + r"(?![\w])", _f, t)
     t = re.sub(r"(?<!\w)\*(?!\w)", "", t)  # stray single stars
     t = re.sub(r"[ \t]+\n", "\n", t)
     t = re.sub(r"\n{3,}", "\n\n", t)
@@ -1168,7 +1187,9 @@ def send_html(chat_id, text, kb=None):
 
 _LANG_INSTRUCTION = {
     "ar": ("افهم قصد المستخدم رغم الأخطاء والدارجة، وأجب بالفصحى "
-           "دائمًا إلا إذا طلب لغة أخرى صراحة. تنسيق Q-MIN: جواب "
+           "الصافية دائمًا بلا دارجة أبدًا (ممنوع تقدر/واش/راك/حاب/"
+           "بزاف) وبلا أجزاء لاتينية داخل الجمل وبلا «صوابه»، إلا "
+           "إذا طلب لغة أخرى صراحة. تنسيق Q-MIN: جواب "
            "مباشر أولًا، عناوين بإيموجي، نقاط •، أسطر فارغة، كل "
            "رابط في سطر وحده، بلا جداول وبلا ** وبلا ```، وجواب "
            "كامل لا يتقطع."),
@@ -1408,27 +1429,32 @@ def handle_message(msg):
         text = "[أرسل المستخدم وسائط دون نص]"
         ref, created, case = open_or_create_ticket(user, text, lang)
         record_ticket_reply(ref, "")
-        _t = (_state.get("tickets") or {}).get(ref)
-        if created:
-            send(chat_id, registered_text(lang, ref))
-            send(chat_id, joined_case_text(lang, case, _t))
-            send(chat_id, S(lang, "ask"))
+        # Q-MIN clean: ONE holding message edited in place; ticket
+        # reference/case stay owner-side only, never piled on user.
+        hold = send(chat_id, S(lang, "holding"))
+        hold_id = ((hold or {}).get("result") or {}).get("message_id")
         forward_to_owner(user, text, "", ref=ref, case=case)
         _t2 = (_state.get("tickets") or {}).get(ref) or {}
         if len(_t2.get("messages") or []) >= MAX_USER_MESSAGES:
-            send(chat_id, S(lang, "escalated"), back_kb(lang))
+            if hold_id:
+                edit(chat_id, hold_id, S(lang, "escalated"),
+                     back_kb(lang))
+            else:
+                send(chat_id, S(lang, "escalated"), back_kb(lang))
             set_contact(uid, False)
             set_cooldown(uid)
+        elif hold_id:
+            edit(chat_id, hold_id, S(lang, "media_received"))
         return
     ref, created, case = open_or_create_ticket(user, text, lang)
     ticket = (_state.get("tickets") or {}).get(ref)
-    if created:
-        # OUSIM exact sequence: registered+reference, agent joined
-        # + case number, then «ما هو استفسارك؟»
-        send(chat_id, registered_text(lang, ref))
-        send(chat_id, joined_case_text(lang, case, ticket))
-        send(chat_id, S(lang, "ask"))
+    # Q-MIN clean flow: user already asked, so NO «سُجّل الطلب» /
+    # agent-joined / case-number / «ما هو استفسارك؟» pile (ticket
+    # info stays owner-side). ONE holding message, edited in place
+    # into the final answer.
     tg("sendChatAction", {"chat_id": chat_id, "action": "typing"})
+    hold = send(chat_id, S(lang, "holding"))
+    hold_id = ((hold or {}).get("result") or {}).get("message_id")
     result = {}
     def _work():
         status_ctx, stopped = live_status_for(text)
@@ -1437,31 +1463,34 @@ def handle_message(msg):
                                         (ticket or {}).get("messages"))
     th = threading.Thread(target=_work, daemon=True)
     th.start()
-    th.join(4.5)
-    if th.is_alive():
-        # AI chain can take a while (60s timeouts + retries):
-        # tell the user, then wait for the real answer.
-        send(chat_id, S(lang, "holding"))
-        th.join(380)
+    th.join(380)
     reply = result.get("reply", "")
     stopped = result.get("stopped", [])
     record_ticket_reply(ref, reply)
+    _t2 = (_state.get("tickets") or {}).get(ref) or {}
+    at_limit = len(_t2.get("messages") or []) >= MAX_USER_MESSAGES
     if reply:
-        # OUSIM: plain reply message, no header, no case footer
-        send_html(chat_id, reply)
+        final = reply
+        kb = None
+        if at_limit:
+            final = reply + "\n\n" + S(lang, "escalated")
+            kb = back_kb(lang)
+        if hold_id:
+            edit(chat_id, hold_id, final, kb, html_mode=True)
+        else:
+            send_html(chat_id, final, kb)
+        if at_limit:
+            set_contact(uid, False)
+            set_cooldown(uid)
     else:
-        # OUSIM escalation/end: one bubble + «رجوع ⬅️», 30-min cooldown
-        send(chat_id, S(lang, "escalated"), back_kb(lang))
+        if hold_id:
+            edit(chat_id, hold_id, S(lang, "escalated"),
+                 back_kb(lang))
+        else:
+            send(chat_id, S(lang, "escalated"), back_kb(lang))
         set_contact(uid, False)
         set_cooldown(uid)
     forward_to_owner(user, text, reply, stopped, ref=ref, case=case)
-    # OUSIM: 10 user messages -> escalation/end bubble, then the
-    # user cannot send/start a new conversation for 30 minutes
-    _t2 = (_state.get("tickets") or {}).get(ref) or {}
-    if reply and len(_t2.get("messages") or []) >= MAX_USER_MESSAGES:
-        send(chat_id, S(lang, "escalated"), back_kb(lang))
-        set_contact(uid, False)
-        set_cooldown(uid)
 
 
 def handle_user_callback(cq):
@@ -1497,7 +1526,8 @@ def handle_user_callback(cq):
                     case=fmt_case(ticket.get("case"))),
                 "show_alert": True})
             set_contact(uid, True)
-            send_resume(chat_id, lang, ticket)
+            edit(chat_id, msg_id, S(lang, "describe"),
+                 cancel_kb(lang))
             return
     tg("answerCallbackQuery", {"callback_query_id": cq["id"]})
     if data.startswith("lang:"):
@@ -1543,12 +1573,10 @@ def handle_user_callback(cq):
             status_ctx, stopped = live_status_for(question)
             result["stopped"] = stopped
             result["reply"] = ai_answer(question, status_ctx, lang)
+        edit(chat_id, msg_id, S(lang, "holding"), back_kb(lang))
         th = threading.Thread(target=_work, daemon=True)
         th.start()
-        th.join(4.5)
-        if th.is_alive():
-            edit(chat_id, msg_id, S(lang, "holding"), back_kb(lang))
-            th.join(380)
+        th.join(380)
         reply = result.get("reply", "")
         title = labels[lang]
         if reply:
